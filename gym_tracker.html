@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="GymLog"/>
+<title>GymLog</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#0e0e10;
+  --bg2:#18181c;
+  --bg3:#222228;
+  --border:#2e2e36;
+  --text:#f0f0f4;
+  --muted:#7070808;
+  --muted:#888;
+  --accent:#c8f060;
+  --accent2:#60c8f0;
+  --danger:#f06060;
+  --radius:12px;
+  --font:'DM Sans',sans-serif;
+  --mono:'DM Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;overscroll-behavior:none}
+body{display:flex;flex-direction:column;max-width:480px;margin:0 auto}
+
+/* header */
+.header{padding:52px 20px 0;display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:4px}
+.header-title{font-size:24px;font-weight:600;letter-spacing:-0.5px}
+.header-sub{font-size:12px;color:var(--muted);font-family:var(--mono);margin-top:2px}
+.week-controls{display:flex;align-items:center;gap:6px}
+.wk-btn{background:var(--bg3);border:0.5px solid var(--border);color:var(--text);width:32px;height:32px;border-radius:8px;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.wk-label{font-family:var(--mono);font-size:13px;color:var(--accent);min-width:72px;text-align:center}
+.add-week-btn{background:none;border:0.5px solid var(--border);color:var(--muted);padding:6px 10px;border-radius:8px;font-size:12px;cursor:pointer;font-family:var(--mono)}
+.add-week-btn:active{background:var(--bg3)}
+
+/* day tabs */
+.day-tabs{display:flex;gap:6px;padding:12px 20px;overflow-x:auto;scrollbar-width:none}
+.day-tabs::-webkit-scrollbar{display:none}
+.day-tab{flex-shrink:0;padding:8px 14px;border-radius:10px;border:0.5px solid var(--border);background:var(--bg2);color:var(--muted);font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;text-align:center;line-height:1.3}
+.day-tab span{display:block;font-size:10px;font-family:var(--mono);margin-top:2px;color:var(--muted)}
+.day-tab.active{background:var(--accent);color:#0e0e10;border-color:var(--accent)}
+.day-tab.active span{color:#0e0e1080}
+
+/* day title */
+.day-title{padding:0 20px 12px;font-size:13px;font-family:var(--mono);color:var(--muted);letter-spacing:0.3px}
+
+/* scroll area */
+.scroll{flex:1;overflow-y:auto;padding:0 20px;padding-bottom:100px;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+
+/* exercise card */
+.ex-card{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius);margin-bottom:10px;overflow:hidden}
+.ex-card-header{display:flex;justify-content:space-between;align-items:center;padding:12px 14px 8px}
+.ex-name{font-size:14px;font-weight:500}
+.ex-actions{display:flex;gap:4px;align-items:center}
+.sets-ctrl{display:flex;align-items:center;gap:6px}
+.sets-label{font-size:11px;color:var(--muted);font-family:var(--mono)}
+.sets-num{font-family:var(--mono);font-size:13px;color:var(--accent2);min-width:16px;text-align:center}
+.s-btn{background:var(--bg3);border:0.5px solid var(--border);color:var(--text);width:22px;height:22px;border-radius:6px;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1}
+.del-btn{background:none;border:none;color:var(--muted);font-size:14px;cursor:pointer;padding:4px;border-radius:6px;margin-left:4px}
+.del-btn:active{color:var(--danger)}
+
+/* sets row */
+.sets-row{display:flex;gap:8px;padding:4px 14px 14px;overflow-x:auto;scrollbar-width:none}
+.sets-row::-webkit-scrollbar{display:none}
+.set-item{flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:68px}
+.set-lbl{font-size:10px;font-family:var(--mono);color:var(--muted)}
+.set-inp{width:68px;height:40px;background:var(--bg3);border:0.5px solid var(--border);border-radius:8px;color:var(--text);font-size:15px;font-family:var(--mono);font-weight:500;text-align:center;-webkit-appearance:none;appearance:none}
+.set-inp:focus{outline:none;border-color:var(--accent2)}
+.set-prev{font-size:10px;font-family:var(--mono);color:var(--muted)}
+.set-prev.up{color:var(--accent)}
+
+/* add exercise */
+.add-row{display:flex;gap:8px;margin-bottom:10px}
+.add-inp{flex:1;background:var(--bg2);border:0.5px solid var(--border);border-radius:10px;color:var(--text);padding:11px 14px;font-size:14px;font-family:var(--font)}
+.add-inp::placeholder{color:var(--muted)}
+.add-inp:focus{outline:none;border-color:var(--accent2)}
+.add-btn{background:var(--accent);color:#0e0e10;border:none;border-radius:10px;padding:11px 16px;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.add-btn:active{opacity:0.8}
+
+/* save bar */
+.save-bar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;padding:12px 20px 28px;background:linear-gradient(transparent,var(--bg) 30%)}
+.save-btn{width:100%;padding:14px;background:var(--accent);color:#0e0e10;border:none;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;font-family:var(--font)}
+.save-btn:active{opacity:0.8}
+
+/* toast */
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--bg3);color:var(--text);padding:10px 20px;border-radius:20px;font-size:13px;font-family:var(--mono);border:0.5px solid var(--border);opacity:0;transition:opacity .3s;pointer-events:none;z-index:100;white-space:nowrap}
+.toast.show{opacity:1}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="header-title">GymLog 💪</div>
+    <div class="header-sub" id="daySubtitle">Cargando...</div>
+  </div>
+  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+    <div class="week-controls">
+      <button class="wk-btn" onclick="changeWeek(-1)">‹</button>
+      <span class="wk-label" id="weekLabel">Semana 1</span>
+      <button class="wk-btn" onclick="changeWeek(1)">›</button>
+    </div>
+    <button class="add-week-btn" onclick="addWeek()">+ semana</button>
+  </div>
+</div>
+
+<div class="day-tabs" id="dayTabs"></div>
+<div class="day-title" id="dayTitle"></div>
+<div class="scroll" id="scroll"></div>
+
+<div class="save-bar">
+  <button class="save-btn" onclick="saveAll()">Guardar</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const DAYS=[
+  {key:'lun',short:'Lun',full:'Lunes — Pecho, Hombro y Tríceps',exs:['Press banca plano','Press banca inclinado','Aperturas con mancuerna','Press militar','Elevaciones laterales','Extensión tríceps polea','Fondos en paralelas']},
+  {key:'mar',short:'Mar',full:'Martes — Espalda y Bíceps',exs:['Jalón al pecho','Remo con barra','Remo con mancuerna','Peso muerto','Curl bíceps barra','Curl martillo']},
+  {key:'mie',short:'Mié',full:'Miércoles — Pierna',exs:['Sentadilla','Prensa de pierna','Extensión cuádriceps','Curl femoral','Hip thrust','Pantorrillas de pie']},
+  {key:'jue',short:'Jue',full:'Jueves — Pecho, Hombro y Tríceps',exs:['Press banca plano','Press banca inclinado','Aperturas con mancuerna','Press militar','Elevaciones laterales','Extensión tríceps polea','Fondos en paralelas']},
+  {key:'vie',short:'Vie',full:'Viernes — Espalda y Bíceps',exs:['Jalón al pecho','Remo con barra','Remo con mancuerna','Peso muerto','Curl bíceps barra','Curl martillo']},
+];
+
+let D={};
+let curDay=0;
+let curWeekIdx=0;
+
+function load(){
+  try{const s=localStorage.getItem('gymlog_v2');if(s)D=JSON.parse(s);}catch(e){}
+  if(!D.weeks||!D.weeks.length)D.weeks=['Semana 1'];
+  if(!D.exs)D.exs={};
+  if(!D.sets)D.sets={};
+  if(!D.weights)D.weights={};
+  curWeekIdx=D.weeks.length-1;
+}
+
+function save(){
+  try{localStorage.setItem('gymlog_v2',JSON.stringify(D));return true;}
+  catch(e){return false;}
+}
+
+function saveAll(){
+  collectInputs();
+  const ok=save();
+  showToast(ok?'✓ Guardado':'Error al guardar');
+}
+
+function collectInputs(){
+  document.querySelectorAll('.set-inp').forEach(inp=>{
+    D.weights[inp.dataset.key]=inp.value;
+  });
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1800);
+}
+
+function getExs(dayKey){
+  if(!D.exs[dayKey])D.exs[dayKey]=[...DAYS.find(d=>d.key===dayKey).exs];
+  return D.exs[dayKey];
+}
+function getNumSets(dayKey,ei){
+  return D.sets[`${dayKey}|${ei}`]||3;
+}
+function setNumSets(dayKey,ei,v){
+  D.sets[`${dayKey}|${ei}`]=Math.max(1,Math.min(8,v));
+}
+function wKey(week,dayKey,ei,si){return`${week}|${dayKey}|${ei}|${si}`;}
+function getW(week,dayKey,ei,si){return D.weights[wKey(week,dayKey,ei,si)]||'';}
+function prevW(weekIdx,dayKey,ei,si){
+  if(weekIdx<=0)return null;
+  return D.weights[wKey(D.weeks[weekIdx-1],dayKey,ei,si)]||null;
+}
+
+function renderTabs(){
+  const el=document.getElementById('dayTabs');
+  el.innerHTML=DAYS.map((d,i)=>`<div class="day-tab${i===curDay?' active':''}" onclick="selectDay(${i})">${d.short}<span>${d.full.split('—')[1].trim().split(',')[0].trim()}</span></div>`).join('');
+}
+
+function renderWeek(){
+  document.getElementById('weekLabel').textContent=D.weeks[curWeekIdx];
+}
+
+function renderExercises(){
+  const day=DAYS[curDay];
+  document.getElementById('daySubtitle').textContent=`Semana ${curWeekIdx+1} · ${day.short}`;
+  document.getElementById('dayTitle').textContent=day.full.split('—')[1].trim().toUpperCase();
+  const exs=getExs(day.key);
+  const week=D.weeks[curWeekIdx];
+  let html='';
+  exs.forEach((ex,ei)=>{
+    const ns=getNumSets(day.key,ei);
+    let setsHtml='';
+    for(let si=0;si<ns;si++){
+      const val=getW(week,day.key,ei,si);
+      const prev=prevW(curWeekIdx,day.key,ei,si);
+      const prevClass=prev&&val&&parseFloat(val)>parseFloat(prev)?'up':'';
+      const prevTxt=prev?`${prev}kg`:'—';
+      setsHtml+=`<div class="set-item">
+        <span class="set-lbl">Serie ${si+1}</span>
+        <input class="set-inp" type="number" inputmode="decimal" placeholder="kg" value="${val}" data-key="${wKey(week,day.key,ei,si)}"/>
+        <span class="set-prev ${prevClass}">${prevTxt}</span>
+      </div>`;
+    }
+    html+=`<div class="ex-card">
+      <div class="ex-card-header">
+        <span class="ex-name">${ex}</span>
+        <div class="ex-actions">
+          <div class="sets-ctrl">
+            <span class="sets-label">series</span>
+            <button class="s-btn" onclick="changeSets('${day.key}',${ei},-1)">−</button>
+            <span class="sets-num">${ns}</span>
+            <button class="s-btn" onclick="changeSets('${day.key}',${ei},1)">+</button>
+          </div>
+          <button class="del-btn" onclick="delEx(${ei})">✕</button>
+        </div>
+      </div>
+      <div class="sets-row">${setsHtml}</div>
+    </div>`;
+  });
+  html+=`<div class="add-row">
+    <input class="add-inp" type="text" id="newEx" placeholder="Nuevo ejercicio..." />
+    <button class="add-btn" onclick="addEx()">Agregar</button>
+  </div>`;
+  document.getElementById('scroll').innerHTML=html;
+}
+
+function selectDay(i){collectInputs();curDay=i;renderTabs();renderExercises();}
+function changeWeek(d){
+  collectInputs();
+  const ni=curWeekIdx+d;
+  if(ni>=0&&ni<D.weeks.length){curWeekIdx=ni;renderWeek();renderExercises();}
+}
+function addWeek(){
+  collectInputs();
+  const n=D.weeks.length+1;
+  D.weeks.push(`Semana ${n}`);
+  curWeekIdx=D.weeks.length-1;
+  save();renderWeek();renderExercises();
+}
+function changeSets(dayKey,ei,delta){
+  collectInputs();
+  setNumSets(dayKey,ei,getNumSets(dayKey,ei)+delta);
+  renderExercises();
+}
+function delEx(ei){
+  collectInputs();
+  const day=DAYS[curDay];
+  if(!confirm('¿Eliminar este ejercicio?'))return;
+  getExs(day.key).splice(ei,1);
+  save();renderExercises();
+}
+function addEx(){
+  collectInputs();
+  const inp=document.getElementById('newEx');
+  const v=inp.value.trim();
+  if(!v)return;
+  const day=DAYS[curDay];
+  getExs(day.key).push(v);
+  inp.value='';
+  save();renderExercises();
+}
+
+load();renderTabs();renderWeek();renderExercises();
+</script>
+</body>
+</html>
